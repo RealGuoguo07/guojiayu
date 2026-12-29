@@ -107,7 +107,58 @@
     });
   }
 
-  /* ---------- 平滑锚点（兼容固定头） ---------- */
+  /* ---------- 弹窗（成片 / 证书） ---------- */
+  var activeModal = null;
+  var lastTrigger = null;
+
+  function closeActiveModal() {
+    if (!activeModal) return;
+    var video = activeModal.querySelector('video');
+    if (video) { try { video.pause(); } catch (e) {} }
+    activeModal.classList.remove('open');
+    activeModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    activeModal = null;
+    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+    lastTrigger = null;
+  }
+
+  function openModalById(id, trigger) {
+    var modal = document.getElementById(id);
+    if (!modal) return;
+    closeActiveModal();
+    activeModal = modal;
+    lastTrigger = trigger || null;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    var closeBtn = modal.querySelector('[data-close-modal]');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  document.querySelectorAll('[data-open-modal]').forEach(function (el) {
+    el.addEventListener('click', function () { openModalById(el.getAttribute('data-open-modal'), el); });
+    if (el.getAttribute('role') === 'button') {
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openModalById(el.getAttribute('data-open-modal'), el);
+        }
+      });
+    }
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach(function (modal) {
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('[data-close-modal]')) closeActiveModal();
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeActiveModal();
+  });
+
+    /* ---------- 平滑锚点（兼容固定头） ---------- */
   document.querySelectorAll('a[href^="#"]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       var id = link.getAttribute('href').slice(1);
